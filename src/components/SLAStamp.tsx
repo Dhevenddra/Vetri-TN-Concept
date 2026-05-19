@@ -7,7 +7,6 @@ interface SLAStampProps {
 /**
  * The civic-specific component. Appears on every service interaction —
  * a quiet promise that the state is bound by the Right to Services Act.
- * 📜 is one of the few sanctioned emoji (per build-rules).
  */
 export default function SLAStamp({ days = 15, className = '' }: SLAStampProps) {
   return (

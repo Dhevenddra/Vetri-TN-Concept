@@ -11,6 +11,7 @@ dist/
 
 # docs & prompts
 *.md
+!/README.md
 docs/
 
 # local dev screenshots

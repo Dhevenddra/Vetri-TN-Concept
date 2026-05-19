@@ -9,7 +9,7 @@ import PrimaryButton from '../components/PrimaryButton';
  * Screen 6 — Link Your Identities
  * The trust-building screen. One linked, one pending — both states
  * visible so the success treatment reads. Privacy note uses a lucide
- * shield, not an emoji (build-rules: emoji only where sanctioned).
+ * shield, not an emoji.
  */
 export default function LinkIdentities() {
   return (

@@ -26,7 +26,7 @@ export default function Welcome() {
           }}
         />
 
-        {/* Editorial portrait — generated separately via vijay-image-prompt.md */}
+        {/* Editorial portrait */}
         <div className="relative h-[480px] w-full">
           <img
             src="/assets/vijay-portrait.png"
