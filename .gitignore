@@ -1,0 +1,19 @@
+# dependencies
+node_modules/
+
+# build output
+dist/
+*.tsbuildinfo
+
+# tooling / local config
+.claude/
+.playwright-mcp/
+
+# docs & prompts
+*.md
+docs/
+
+# local dev screenshots
+/v-*.png
+/r2-*.png
+/a-welcome.png

@@ -1,0 +1,1649 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover" />
+<title>Vetri Tamil Nadu — Super App</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Catamaran:wght@300;400;500;600;700;800;900&family=Fraunces:opsz,wght@9..144,300;9..144,400;9..144,500;9..144,600;9..144,700&family=Inter:wght@400;500;600;700&family=JetBrains+Mono:wght@400;500&display=swap" rel="stylesheet">
+<script src="https://cdnjs.cloudflare.com/ajax/libs/react/18.3.1/umd/react.production.min.js"></script>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/react-dom/18.3.1/umd/react-dom.production.min.js"></script>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/babel-standalone/7.24.7/babel.min.js"></script>
+<script src="https://cdn.tailwindcss.com"></script>
+<style>
+  :root {
+    --bg: #0A0908;
+    --ink: #FFFEFB;
+    --muted: #8C8780;
+    --line: rgba(255,254,251,0.08);
+    --line-2: rgba(255,254,251,0.14);
+    --red: #C8102E;
+    --red-deep: #8B0A1F;
+    --gold: #D4A24C;
+    --gold-soft: #E8C589;
+    --paper: #F5F0E6;
+    --paper-2: #EAE3D3;
+    --ease: cubic-bezier(0.23, 1, 0.32, 1);
+    --ease-spring: cubic-bezier(0.34, 1.56, 0.64, 1);
+  }
+  html, body {
+    background: #0F0E0C;
+    color: var(--ink);
+    font-family: 'Inter', -apple-system, sans-serif;
+    margin: 0;
+    padding: 0;
+    overflow-x: hidden;
+  }
+  body { font-feature-settings: "ss01", "cv11"; -webkit-font-smoothing: antialiased; }
+
+  .font-display { font-family: 'Fraunces', serif; font-feature-settings: "ss01"; letter-spacing: -0.02em; }
+  .font-tamil { font-family: 'Catamaran', 'Inter', sans-serif; letter-spacing: -0.01em; }
+  .font-mono { font-family: 'JetBrains Mono', monospace; }
+
+  .grain::before {
+    content: '';
+    position: absolute;
+    inset: 0;
+    background-image: radial-gradient(rgba(255,254,251,0.03) 1px, transparent 1px);
+    background-size: 3px 3px;
+    pointer-events: none;
+    mix-blend-mode: overlay;
+  }
+
+  /* Phone shell */
+  .phone {
+    width: 380px;
+    height: 800px;
+    background: var(--bg);
+    border-radius: 48px;
+    border: 1px solid rgba(255,254,251,0.06);
+    box-shadow:
+      0 0 0 1px rgba(0,0,0,0.4),
+      0 40px 80px -20px rgba(0,0,0,0.6),
+      0 20px 40px -10px rgba(200,16,46,0.08);
+    overflow: hidden;
+    position: relative;
+  }
+  .phone-screen {
+    width: 100%; height: 100%;
+    position: relative;
+    overflow-y: auto;
+    overflow-x: hidden;
+    scrollbar-width: none;
+  }
+  .phone-screen::-webkit-scrollbar { display: none; }
+
+  /* Status bar */
+  .statusbar {
+    position: sticky; top: 0; z-index: 50;
+    height: 44px;
+    padding: 0 28px;
+    display: flex; align-items: center; justify-content: space-between;
+    font-size: 13px; font-weight: 600;
+    background: linear-gradient(180deg, var(--bg) 60%, rgba(10,9,8,0));
+    color: var(--ink);
+  }
+
+  /* Animations */
+  @keyframes fadeUp { from { opacity: 0; transform: translateY(8px);} to { opacity:1; transform: translateY(0);} }
+  @keyframes slideIn { from { opacity: 0; transform: translateX(20px);} to { opacity:1; transform: translateX(0);} }
+  @keyframes scaleIn { from { opacity: 0; transform: scale(0.96);} to { opacity:1; transform: scale(1);} }
+  @keyframes pulseRed { 0%,100% { box-shadow: 0 0 0 0 rgba(200,16,46,0.4);} 50% { box-shadow: 0 0 0 12px rgba(200,16,46,0);} }
+  @keyframes shimmer { 0% { background-position: -200% 0;} 100% { background-position: 200% 0;} }
+  @keyframes drawLine { from { stroke-dashoffset: 100;} to { stroke-dashoffset: 0;} }
+
+  .anim-fade { animation: fadeUp 600ms var(--ease) both; }
+  .anim-stagger > * { animation: fadeUp 500ms var(--ease) both; }
+  .anim-stagger > *:nth-child(1) { animation-delay: 40ms; }
+  .anim-stagger > *:nth-child(2) { animation-delay: 90ms; }
+  .anim-stagger > *:nth-child(3) { animation-delay: 140ms; }
+  .anim-stagger > *:nth-child(4) { animation-delay: 190ms; }
+  .anim-stagger > *:nth-child(5) { animation-delay: 240ms; }
+  .anim-stagger > *:nth-child(6) { animation-delay: 290ms; }
+  .anim-stagger > *:nth-child(7) { animation-delay: 340ms; }
+  .anim-stagger > *:nth-child(8) { animation-delay: 390ms; }
+
+  .pulse-red { animation: pulseRed 2s ease-out infinite; }
+
+  /* Tactile button */
+  .tactile { transition: transform 140ms var(--ease), background 160ms var(--ease); }
+  .tactile:active { transform: scale(0.97); }
+
+  /* Subtle hover for icons */
+  .hover-lift { transition: transform 200ms var(--ease); }
+  .hover-lift:hover { transform: translateY(-1px); }
+
+  /* Privilege card - paper texture */
+  .privilege-card {
+    background:
+      radial-gradient(at 20% 0%, rgba(212,162,76,0.18), transparent 50%),
+      radial-gradient(at 100% 100%, rgba(200,16,46,0.12), transparent 50%),
+      linear-gradient(135deg, #1A1815 0%, #0F0E0C 100%);
+    position: relative;
+    overflow: hidden;
+  }
+  .privilege-card::before {
+    content: '';
+    position: absolute;
+    inset: 0;
+    background-image:
+      repeating-linear-gradient(45deg, rgba(212,162,76,0.04) 0px, rgba(212,162,76,0.04) 1px, transparent 1px, transparent 16px);
+    pointer-events: none;
+  }
+  .privilege-card::after {
+    content: '';
+    position: absolute;
+    inset: 0;
+    background-image: radial-gradient(circle at 50% 50%, transparent 60%, rgba(0,0,0,0.4));
+    pointer-events: none;
+  }
+
+  /* Holographic shimmer for card */
+  .shimmer-gold {
+    background: linear-gradient(110deg, transparent 35%, rgba(212,162,76,0.5) 50%, transparent 65%);
+    background-size: 200% 100%;
+    animation: shimmer 3s linear infinite;
+    -webkit-background-clip: text;
+    background-clip: text;
+    color: transparent;
+  }
+
+  /* Custom radio dot */
+  .selector-dot {
+    width: 6px; height: 6px;
+    border-radius: 50%;
+    background: var(--ink);
+  }
+
+  /* Tab indicator */
+  .tab-indicator {
+    transition: transform 300ms var(--ease), width 300ms var(--ease);
+  }
+
+  /* Service card */
+  .service-card {
+    background: rgba(255,254,251,0.02);
+    border: 1px solid var(--line);
+    transition: background 200ms var(--ease), border-color 200ms var(--ease), transform 200ms var(--ease);
+  }
+  .service-card:hover {
+    background: rgba(255,254,251,0.04);
+    border-color: var(--line-2);
+  }
+  .service-card:active { transform: scale(0.985); }
+
+  /* Decorative SVG paths for Tamil motif */
+  .motif-rotate { animation: rotateSlow 60s linear infinite; }
+  @keyframes rotateSlow { from { transform: rotate(0deg);} to { transform: rotate(360deg);} }
+
+  /* Bottom nav */
+  .bottom-nav {
+    position: absolute; bottom: 0; left: 0; right: 0;
+    height: 88px;
+    background: rgba(10,9,8,0.85);
+    backdrop-filter: blur(20px);
+    -webkit-backdrop-filter: blur(20px);
+    border-top: 1px solid var(--line);
+    z-index: 40;
+  }
+
+  /* Scrub bar */
+  .progress-track {
+    height: 2px;
+    background: rgba(255,254,251,0.08);
+    border-radius: 1px;
+    overflow: hidden;
+    position: relative;
+  }
+  .progress-fill {
+    height: 100%;
+    background: linear-gradient(90deg, var(--gold), var(--red));
+    border-radius: 1px;
+    transition: width 800ms var(--ease);
+  }
+
+  /* Selection chip */
+  .chip {
+    border: 1px solid var(--line-2);
+    background: rgba(255,254,251,0.02);
+    padding: 8px 14px;
+    border-radius: 100px;
+    font-size: 12px;
+    color: var(--muted);
+    transition: all 180ms var(--ease);
+    white-space: nowrap;
+  }
+  .chip.active {
+    border-color: var(--ink);
+    background: var(--ink);
+    color: var(--bg);
+  }
+
+  /* Map dots (real-time governance) */
+  .map-dot {
+    position: absolute;
+    width: 6px; height: 6px;
+    border-radius: 50%;
+    background: var(--red);
+    box-shadow: 0 0 0 2px rgba(200,16,46,0.2), 0 0 12px rgba(200,16,46,0.6);
+  }
+
+  /* Subtle border highlight on active screen card */
+  .highlight-row { background: linear-gradient(90deg, rgba(212,162,76,0.06), transparent 60%); }
+
+  /* Onboarding spin */
+  @keyframes drawCircle { from { stroke-dashoffset: 314;} to { stroke-dashoffset: 0;} }
+  .draw-circle { stroke-dasharray: 314; animation: drawCircle 1.6s var(--ease) forwards; }
+
+  /* Tamil number style */
+  .tamil-numeral { font-family: 'Catamaran'; font-weight: 600; font-variant-numeric: tabular-nums; }
+
+  /* Side rail with screen labels (desktop) */
+  .rail {
+    width: 200px;
+    color: var(--muted);
+    font-size: 11px;
+    letter-spacing: 0.08em;
+    text-transform: uppercase;
+  }
+  .rail button {
+    display: block;
+    width: 100%;
+    text-align: left;
+    padding: 10px 0;
+    border-bottom: 1px solid rgba(255,254,251,0.04);
+    color: var(--muted);
+    transition: color 180ms var(--ease), padding-left 180ms var(--ease);
+    cursor: pointer;
+    background: none;
+    border-left: none;
+    border-right: none;
+    border-top: none;
+  }
+  .rail button:hover { color: var(--ink); padding-left: 8px; }
+  .rail button.active { color: var(--gold); padding-left: 8px; }
+  .rail button.active::before { content: '— '; }
+
+  /* Toast for petition */
+  .toast-success {
+    background: rgba(212,162,76,0.08);
+    border: 1px solid rgba(212,162,76,0.24);
+  }
+</style>
+</head>
+<body>
+
+<div id="root"></div>
+
+<script type="text/babel">
+const { useState, useEffect, useRef } = React;
+
+/* ============================================================
+   STRINGS — bilingual content
+   ============================================================ */
+const S = {
+  en: {
+    appName: "VETRI",
+    appTagline: "Tamil Nadu",
+    welcomeKicker: "Welcome to a new contract",
+    welcomeTitle: "Government, redrawn.",
+    welcomeBody: "Your entitlements arrive on their own. Documents in twenty-one days. Every rupee accountable. This is what we voted for.",
+    primaryAction: "Begin with Aadhaar",
+    secondaryAction: "I already have an account",
+    languagePrompt: "Choose your language",
+    tamil: "தமிழ்",
+    english: "English",
+    continue: "Continue",
+    home: "Home",
+    services: "Services",
+    voice: "Voice",
+    card: "Card",
+    me: "Me",
+    greeting: "Vanakkam",
+    homeKicker: "Today",
+    autoBenefits: "Auto-delivered this month",
+    pendingItems: "In progress",
+    quickActions: "Quick services",
+    seeAll: "See all",
+    drivingLicence: "Driving licence",
+    rationCard: "Ration card",
+    birthCert: "Birth certificate",
+    incomeCert: "Income certificate",
+    patta: "Patta / Chitta",
+    encumbrance: "Encumbrance",
+    fileComplaint: "File a complaint",
+    trackRequest: "Track a request",
+    privilegeCard: "Citizen Privilege Card",
+    privilegeSub: "Welfare arrives. No application required.",
+    eligibleSchemes: "Eligible schemes",
+    delivered: "Delivered",
+    activeNow: "Active now",
+    serviceTitle: "Driving licence renewal",
+    serviceSubtitle: "Estimated completion in 12 days",
+    timeline: "Timeline",
+    submitted: "Submitted",
+    underReview: "Under review",
+    docVerify: "Document verification",
+    biometric: "Biometric appointment",
+    issued: "Issued",
+    daysLabel: "days remaining",
+    petitionTitle: "My Vetri Tamil Nadu",
+    petitionSub: "Submit ideas. Vote on policy. Track every rupee.",
+    trending: "Trending petitions",
+    signatures: "signatures",
+    needMore: "to trigger response",
+    fiveLakhMark: "Assembly debate at 5,00,000",
+    governanceTitle: "Real-time governance",
+    governanceSub: "Every department, every district, every rupee.",
+    todaySpend: "Spent today",
+    activeProjects: "Active projects",
+    completedThis: "Completed this month",
+    dashboardBudget: "Departmental flow",
+    nanbar: "Mudhalvar Nanbar",
+    nanbarSub: "Doorstep service delivery",
+    requestVisit: "Request a home visit",
+    rightsTitle: "Right to Services Act",
+    rightsBody: "Every service has a deadline. Every delay has a consequence.",
+    twentyOne: "21 days",
+    twentyOneSub: "Maximum for any certificate",
+    complaintsTitle: "Complaint tracker",
+    open: "Open",
+    resolved: "Resolved",
+    overdue: "Overdue",
+  },
+  ta: {
+    appName: "வெற்றி",
+    appTagline: "தமிழ்நாடு",
+    welcomeKicker: "ஒரு புதிய ஒப்பந்தம்",
+    welcomeTitle: "ஆட்சி, மீண்டும் வரையப்பட்டது.",
+    welcomeBody: "உங்கள் உரிமைகள் தாமே வந்து சேரும். ஆவணங்கள் இருபத்தொரு நாட்களில். ஒவ்வொரு ரூபாயும் கணக்கில்.",
+    primaryAction: "ஆதார் கொண்டு தொடங்குக",
+    secondaryAction: "எனக்கு ஏற்கனவே கணக்கு உள்ளது",
+    languagePrompt: "மொழியைத் தேர்ந்தெடுக்கவும்",
+    tamil: "தமிழ்",
+    english: "English",
+    continue: "தொடரவும்",
+    home: "முகப்பு",
+    services: "சேவைகள்",
+    voice: "குரல்",
+    card: "அட்டை",
+    me: "நான்",
+    greeting: "வணக்கம்",
+    homeKicker: "இன்று",
+    autoBenefits: "இம்மாதம் தானாக வழங்கப்பட்டது",
+    pendingItems: "நடைபெறுவது",
+    quickActions: "விரைவு சேவைகள்",
+    seeAll: "அனைத்தும் காண்க",
+    drivingLicence: "ஓட்டுநர் உரிமம்",
+    rationCard: "ரேஷன் அட்டை",
+    birthCert: "பிறப்பு சான்றிதழ்",
+    incomeCert: "வருமான சான்றிதழ்",
+    patta: "பட்டா / சிட்டா",
+    encumbrance: "சுமை சான்று",
+    fileComplaint: "புகார் பதிவு",
+    trackRequest: "விண்ணப்பம் கண்காணி",
+    privilegeCard: "குடிமக்கள் சலுகை அட்டை",
+    privilegeSub: "நலன்கள் தாமே வந்து சேரும். விண்ணப்பம் தேவையில்லை.",
+    eligibleSchemes: "தகுதியான திட்டங்கள்",
+    delivered: "வழங்கப்பட்டது",
+    activeNow: "தற்போது செயலில்",
+    serviceTitle: "ஓட்டுநர் உரிமம் புதுப்பித்தல்",
+    serviceSubtitle: "சுமார் 12 நாட்களில் முடியும்",
+    timeline: "காலவரிசை",
+    submitted: "சமர்ப்பிக்கப்பட்டது",
+    underReview: "ஆய்வில்",
+    docVerify: "ஆவண சரிபார்ப்பு",
+    biometric: "உயிரியல் அளவீடு",
+    issued: "வழங்கப்பட்டது",
+    daysLabel: "நாட்கள் மீதம்",
+    petitionTitle: "எனது வெற்றி தமிழ்நாடு",
+    petitionSub: "கருத்துகள். வாக்கெடுப்பு. ஒவ்வொரு ரூபாயின் கணக்கு.",
+    trending: "முக்கிய மனுக்கள்",
+    signatures: "கையெழுத்துகள்",
+    needMore: "பதில் பெற",
+    fiveLakhMark: "5,00,000 எட்டினால் சட்டசபையில்",
+    governanceTitle: "நேரடி ஆட்சி",
+    governanceSub: "ஒவ்வொரு துறை, மாவட்டம், ரூபாய்.",
+    todaySpend: "இன்று செலவு",
+    activeProjects: "நடைபெறும் திட்டங்கள்",
+    completedThis: "இம்மாதம் முடிந்தவை",
+    dashboardBudget: "துறை வாரியான பாய்ச்சல்",
+    nanbar: "முதல்வர் நண்பர்",
+    nanbarSub: "வீட்டுவாசலில் சேவை",
+    requestVisit: "வீட்டு வருகை கோரு",
+    rightsTitle: "சேவை உரிமை சட்டம்",
+    rightsBody: "ஒவ்வொரு சேவைக்கும் காலக்கெடு. ஒவ்வொரு தாமதத்திற்கும் விளைவு.",
+    twentyOne: "21 நாட்கள்",
+    twentyOneSub: "எந்த சான்றிதழுக்கும் அதிகபட்சம்",
+    complaintsTitle: "புகார் கண்காணிப்பு",
+    open: "திறந்தவை",
+    resolved: "தீர்க்கப்பட்டவை",
+    overdue: "தாமதம்",
+  }
+};
+
+/* ============================================================
+   ICONOGRAPHY — custom inline SVG (no third-party icon font)
+   ============================================================ */
+const Icon = ({ name, size = 24, stroke = 1.5, className = "" }) => {
+  const p = { width: size, height: size, viewBox: "0 0 24 24", fill: "none", stroke: "currentColor", strokeWidth: stroke, strokeLinecap: "round", strokeLinejoin: "round", className };
+  switch (name) {
+    case 'home': return <svg {...p}><path d="M3 11 12 3l9 8v9a1 1 0 0 1-1 1h-5v-7h-6v7H4a1 1 0 0 1-1-1z"/></svg>;
+    case 'grid': return <svg {...p}><rect x="3" y="3" width="7" height="7" rx="1"/><rect x="14" y="3" width="7" height="7" rx="1"/><rect x="3" y="14" width="7" height="7" rx="1"/><rect x="14" y="14" width="7" height="7" rx="1"/></svg>;
+    case 'mic': return <svg {...p}><rect x="9" y="3" width="6" height="12" rx="3"/><path d="M5 11a7 7 0 0 0 14 0M12 18v3"/></svg>;
+    case 'card': return <svg {...p}><rect x="2" y="6" width="20" height="14" rx="2"/><path d="M2 11h20M7 16h3"/></svg>;
+    case 'user': return <svg {...p}><circle cx="12" cy="8" r="4"/><path d="M4 21c0-4 4-7 8-7s8 3 8 7"/></svg>;
+    case 'arrow-right': return <svg {...p}><path d="M5 12h14M13 5l7 7-7 7"/></svg>;
+    case 'arrow-up-right': return <svg {...p}><path d="M7 17 17 7M8 7h9v9"/></svg>;
+    case 'check': return <svg {...p}><path d="M4 12l5 5L20 6"/></svg>;
+    case 'spark': return <svg {...p}><path d="M12 3v4M12 17v4M3 12h4M17 12h4M5.6 5.6l2.8 2.8M15.6 15.6l2.8 2.8M5.6 18.4l2.8-2.8M15.6 8.4l2.8-2.8"/></svg>;
+    case 'flame': return <svg {...p}><path d="M12 2c2 4-3 5-3 9a3 3 0 1 0 6 0c0-2-1-3-1-5 3 1 5 4 5 8a7 7 0 0 1-14 0c0-5 5-7 7-12z"/></svg>;
+    case 'pulse': return <svg {...p}><path d="M3 12h4l3-9 4 18 3-9h4"/></svg>;
+    case 'shield': return <svg {...p}><path d="M12 2 4 6v6c0 5 4 9 8 10 4-1 8-5 8-10V6z"/></svg>;
+    case 'rupee': return <svg {...p}><path d="M6 3h12M6 8h12M14 21 6 13h3a5 5 0 0 0 0-10"/></svg>;
+    case 'wheat': return <svg {...p}><path d="M12 22V8M12 8c-3-2-5-5-5-8 3 0 5 3 5 8zM12 8c3-2 5-5 5-8-3 0-5 3-5 8M12 14c-3-2-5-3-5-6 3 0 5 1 5 6zM12 14c3-2 5-3 5-6-3 0-5 1-5 6"/></svg>;
+    case 'book': return <svg {...p}><path d="M4 4v16a2 2 0 0 1 2-2h14V2H6a2 2 0 0 0-2 2zM6 14h14"/></svg>;
+    case 'car': return <svg {...p}><path d="M5 17h14l-2-6H7zM5 17v3M19 17v3M8 11V8h8v3"/><circle cx="8" cy="17" r="1.5"/><circle cx="16" cy="17" r="1.5"/></svg>;
+    case 'home-doc': return <svg {...p}><path d="M9 2 5 6v14h14V8h-5V2zM14 2v6h5M9 12h6M9 16h6"/></svg>;
+    case 'baby': return <svg {...p}><circle cx="12" cy="9" r="5"/><path d="M9 9h.01M15 9h.01M10 12c1 1 3 1 4 0M12 14v8M8 22l4-4 4 4"/></svg>;
+    case 'scroll': return <svg {...p}><path d="M5 4h11l3 3v13H8a3 3 0 0 1-3-3zM5 4a2 2 0 0 0-2 2v2h2M8 9h7M8 13h7M8 17h4"/></svg>;
+    case 'megaphone': return <svg {...p}><path d="M3 11v2a2 2 0 0 0 2 2h2v3l4-3 8 4V4l-8 4H5a2 2 0 0 0-2 2v1z"/></svg>;
+    case 'globe': return <svg {...p}><circle cx="12" cy="12" r="9"/><path d="M3 12h18M12 3c3 3 3 15 0 18M12 3c-3 3-3 15 0 18"/></svg>;
+    case 'chevron-right': return <svg {...p}><path d="M9 6l6 6-6 6"/></svg>;
+    case 'arrow-left': return <svg {...p}><path d="M19 12H5M12 5l-7 7 7 7"/></svg>;
+    case 'plus': return <svg {...p}><path d="M12 5v14M5 12h14"/></svg>;
+    case 'bell': return <svg {...p}><path d="M6 8a6 6 0 0 1 12 0v5l2 3H4l2-3zM10 19a2 2 0 0 0 4 0"/></svg>;
+    case 'search': return <svg {...p}><circle cx="11" cy="11" r="7"/><path d="m21 21-4.3-4.3"/></svg>;
+    case 'qr': return <svg {...p}><rect x="3" y="3" width="7" height="7"/><rect x="14" y="3" width="7" height="7"/><rect x="3" y="14" width="7" height="7"/><path d="M14 14h3v3h-3zM14 20h3M20 14v3M17 20h4"/></svg>;
+    case 'fingerprint': return <svg {...p}><path d="M12 11v4a4 4 0 0 1-8 0M16 5a8 8 0 0 0-13 6v3M8 13v2a4 4 0 0 0 8 0v-4a4 4 0 0 0-8 0M21 14v-3a8 8 0 0 0-2-5"/></svg>;
+    case 'leaf': return <svg {...p}><path d="M11 20A7 7 0 0 1 4 13c0-6 7-9 16-9 0 9-3 16-9 16zM2 22 11 13"/></svg>;
+    case 'mortarboard': return <svg {...p}><path d="m12 4-10 5 10 5 10-5zM6 11v5a6 4 0 0 0 12 0v-5M22 9v5"/></svg>;
+    case 'building': return <svg {...p}><path d="M3 21V7l9-4 9 4v14M9 9h.01M15 9h.01M9 13h.01M15 13h.01M9 17h.01M15 17h.01M11 21v-4h2v4"/></svg>;
+    case 'sparkle-small': return <svg {...p}><path d="M12 4v4M12 16v4M4 12h4M16 12h4"/></svg>;
+    case 'clock': return <svg {...p}><circle cx="12" cy="12" r="9"/><path d="M12 7v5l3 3"/></svg>;
+    default: return null;
+  }
+};
+
+/* ============================================================
+   STATUS BAR
+   ============================================================ */
+const StatusBar = ({ dark = true }) => (
+  <div className="statusbar" style={{ color: dark ? 'var(--ink)' : '#0A0908' }}>
+    <span style={{ letterSpacing: '-0.02em' }}>9:41</span>
+    <div className="flex items-center gap-1.5">
+      <svg width="16" height="10" viewBox="0 0 16 10" fill="none">
+        <rect x="0.5" y="3" width="2.5" height="4" rx="0.5" fill="currentColor"/>
+        <rect x="4" y="2" width="2.5" height="6" rx="0.5" fill="currentColor"/>
+        <rect x="7.5" y="0.5" width="2.5" height="9" rx="0.5" fill="currentColor"/>
+        <rect x="11" y="0.5" width="2.5" height="9" rx="0.5" fill="currentColor" opacity="0.4"/>
+      </svg>
+      <svg width="14" height="10" viewBox="0 0 14 10" fill="none">
+        <path d="M7 8.5a1 1 0 1 0 0-2 1 1 0 0 0 0 2zM3.5 6c.9-1.1 2.1-1.7 3.5-1.7s2.6.6 3.5 1.7M1 3.5C2.5 1.8 4.7.8 7 .8s4.5 1 6 2.7" stroke="currentColor" strokeWidth="1" strokeLinecap="round"/>
+      </svg>
+      <svg width="24" height="11" viewBox="0 0 24 11" fill="none">
+        <rect x="0.5" y="0.5" width="20" height="10" rx="2.5" stroke="currentColor" opacity="0.4"/>
+        <rect x="2" y="2" width="16" height="7" rx="1.2" fill="currentColor"/>
+        <rect x="21" y="3.5" width="1.5" height="4" rx="0.5" fill="currentColor" opacity="0.4"/>
+      </svg>
+    </div>
+  </div>
+);
+
+/* ============================================================
+   1. ONBOARDING — Language pick / welcome
+   ============================================================ */
+const ScreenOnboarding = ({ lang, setLang, onContinue }) => {
+  const t = S[lang];
+  return (
+    <div className="phone-screen" style={{ background: 'var(--bg)' }}>
+      <StatusBar />
+      <div className="px-7 pt-4 pb-8 relative grain" style={{ minHeight: '756px' }}>
+
+        {/* Decorative kolam-inspired motif top-right */}
+        <svg className="motif-rotate" style={{ position:'absolute', top:60, right:-40, opacity:0.10, pointerEvents:'none' }} width="220" height="220" viewBox="0 0 220 220">
+          <g stroke="#D4A24C" strokeWidth="0.8" fill="none">
+            <circle cx="110" cy="110" r="60"/>
+            <circle cx="110" cy="110" r="80"/>
+            <circle cx="110" cy="110" r="100"/>
+            <path d="M110 10 L130 90 L210 110 L130 130 L110 210 L90 130 L10 110 L90 90 Z"/>
+            <path d="M110 30 L120 100 L190 110 L120 120 L110 190 L100 120 L30 110 L100 100 Z"/>
+          </g>
+        </svg>
+
+        {/* Logo lockup */}
+        <div className="anim-fade" style={{ marginTop: 60 }}>
+          <div style={{ width: 64, height: 64, marginBottom: 28, position: 'relative' }}>
+            <svg viewBox="0 0 64 64" width="64" height="64">
+              <circle cx="32" cy="32" r="30" fill="none" stroke="var(--red)" strokeWidth="1.5" className="draw-circle"/>
+              <circle cx="32" cy="32" r="22" fill="none" stroke="var(--gold)" strokeWidth="0.6" opacity="0.6"/>
+              <text x="32" y="40" textAnchor="middle" fontFamily="Catamaran" fontSize="22" fontWeight="700" fill="var(--ink)">வெ</text>
+            </svg>
+          </div>
+          <div className="font-mono text-xs tracking-[0.3em] uppercase" style={{ color: 'var(--muted)' }}>
+            {t.welcomeKicker}
+          </div>
+        </div>
+
+        {/* Headline */}
+        <h1 className="font-display anim-fade" style={{ fontSize: 56, lineHeight: 0.98, fontWeight: 400, marginTop: 24, marginBottom: 28, color: 'var(--ink)', animationDelay: '120ms' }}>
+          {lang === 'ta' ? (
+            <>ஆட்சி,<br /><em style={{ fontStyle: 'italic', color: 'var(--gold)' }}>மீள் வரையப்பட்டது</em></>
+          ) : (
+            <>Government,<br /><em style={{ fontStyle: 'italic', color: 'var(--gold)' }}>redrawn.</em></>
+          )}
+        </h1>
+
+        <p className="anim-fade" style={{ fontSize: 15, lineHeight: 1.55, color: 'var(--muted)', maxWidth: 300, marginBottom: 48, animationDelay: '220ms' }}>
+          {t.welcomeBody}
+        </p>
+
+        {/* Language toggle */}
+        <div className="anim-fade" style={{ animationDelay: '320ms', marginBottom: 32 }}>
+          <div className="font-mono text-[10px] tracking-[0.25em] uppercase mb-3" style={{ color: 'var(--muted)' }}>
+            {t.languagePrompt}
+          </div>
+          <div className="flex gap-2">
+            <button
+              onClick={() => setLang('ta')}
+              className="tactile flex-1 py-3.5 rounded-2xl font-tamil text-lg"
+              style={{
+                background: lang === 'ta' ? 'var(--ink)' : 'transparent',
+                color: lang === 'ta' ? 'var(--bg)' : 'var(--ink)',
+                border: '1px solid ' + (lang === 'ta' ? 'var(--ink)' : 'var(--line-2)'),
+                fontWeight: 600
+              }}
+            >
+              தமிழ்
+            </button>
+            <button
+              onClick={() => setLang('en')}
+              className="tactile flex-1 py-3.5 rounded-2xl font-display text-lg"
+              style={{
+                background: lang === 'en' ? 'var(--ink)' : 'transparent',
+                color: lang === 'en' ? 'var(--bg)' : 'var(--ink)',
+                border: '1px solid ' + (lang === 'en' ? 'var(--ink)' : 'var(--line-2)'),
+                fontWeight: 500
+              }}
+            >
+              English
+            </button>
+          </div>
+        </div>
+
+        {/* Primary CTA */}
+        <button
+          onClick={onContinue}
+          className="tactile anim-fade w-full py-4 rounded-2xl flex items-center justify-between px-5"
+          style={{ background: 'var(--red)', color: 'var(--ink)', fontWeight: 500, fontSize: 15, animationDelay: '400ms' }}
+        >
+          <span className="flex items-center gap-3">
+            <Icon name="fingerprint" size={18} />
+            {t.primaryAction}
+          </span>
+          <Icon name="arrow-right" size={18} />
+        </button>
+
+        <button className="tactile anim-fade w-full py-4 mt-2 text-sm" style={{ color: 'var(--muted)', animationDelay: '460ms' }}>
+          {t.secondaryAction}
+        </button>
+
+        {/* Footer attribution */}
+        <div style={{ position: 'absolute', bottom: 24, left: 28, right: 28 }} className="flex items-center justify-between">
+          <div className="font-mono text-[9px] tracking-[0.3em] uppercase" style={{ color: 'rgba(255,254,251,0.3)' }}>
+            Govt. of Tamil Nadu
+          </div>
+          <div className="font-mono text-[9px] tracking-[0.3em] uppercase" style={{ color: 'rgba(255,254,251,0.3)' }}>
+            v.0.1 · 2026
+          </div>
+        </div>
+      </div>
+    </div>
+  );
+};
+
+/* ============================================================
+   2. HOME — Hub
+   ============================================================ */
+const ScreenHome = ({ lang, go }) => {
+  const t = S[lang];
+  const isTa = lang === 'ta';
+  return (
+    <div className="phone-screen" style={{ background: 'var(--bg)' }}>
+      <StatusBar />
+      <div className="px-6 pb-28 anim-fade">
+
+        {/* Header */}
+        <div className="flex items-center justify-between pt-2 pb-6">
+          <div>
+            <div className="font-mono text-[10px] tracking-[0.25em] uppercase" style={{ color: 'var(--muted)' }}>{t.homeKicker} · 16.05.26</div>
+            <div className={isTa ? 'font-tamil' : 'font-display'} style={{ fontSize: 30, fontWeight: isTa ? 600 : 500, letterSpacing:'-0.02em', marginTop: 4 }}>
+              {t.greeting}, Geetha
+            </div>
+          </div>
+          <div className="flex items-center gap-2">
+            <button className="tactile w-10 h-10 rounded-full flex items-center justify-center" style={{ border: '1px solid var(--line-2)' }}>
+              <Icon name="search" size={16} />
+            </button>
+            <button className="tactile w-10 h-10 rounded-full flex items-center justify-center relative" style={{ border: '1px solid var(--line-2)' }}>
+              <Icon name="bell" size={16} />
+              <span style={{ position:'absolute', top: 8, right: 8, width: 6, height: 6, borderRadius: '50%', background: 'var(--red)' }}/>
+            </button>
+          </div>
+        </div>
+
+        {/* Hero card — Privilege summary */}
+        <button onClick={() => go('privilege')} className="tactile w-full text-left privilege-card rounded-3xl p-6 mb-5" style={{ position:'relative', minHeight: 180 }}>
+          <div className="flex items-start justify-between relative z-10">
+            <div>
+              <div className="font-mono text-[10px] tracking-[0.25em] uppercase" style={{ color: 'var(--gold-soft)' }}>{t.autoBenefits}</div>
+              <div className="font-display mt-3" style={{ fontSize: 44, fontWeight: 400, letterSpacing:'-0.03em', color: 'var(--paper)' }}>
+                ₹4,500
+              </div>
+              <div className="text-xs mt-1" style={{ color: 'var(--muted)' }}>
+                {isTa ? 'மே 2026 · 3 திட்டங்கள்' : 'May 2026 · 3 schemes active'}
+              </div>
+            </div>
+            <Icon name="arrow-up-right" size={22} className="text-amber-200/60" />
+          </div>
+
+          {/* Mini ledger */}
+          <div className="mt-5 space-y-1.5 relative z-10">
+            {[
+              { l: isTa ? 'மகளிர் உரிமைத் தொகை' : 'Magalir Urimai Thogai', a: '₹2,500' },
+              { l: isTa ? 'LPG மானியம்' : 'LPG subsidy', a: '₹1,200' },
+              { l: isTa ? 'மாணவர் உதவித்தொகை' : 'Student grant', a: '₹800' },
+            ].map((row, i) => (
+              <div key={i} className="flex items-center justify-between text-xs py-1" style={{ borderTop: i ? '0.5px solid rgba(212,162,76,0.12)' : 'none' }}>
+                <span style={{ color: 'rgba(245,240,230,0.7)' }}>{row.l}</span>
+                <span className="font-mono" style={{ color: 'var(--gold-soft)' }}>{row.a}</span>
+              </div>
+            ))}
+          </div>
+        </button>
+
+        {/* Quick services */}
+        <div className="flex items-end justify-between mb-3 mt-1">
+          <div>
+            <div className="font-mono text-[10px] tracking-[0.25em] uppercase" style={{ color: 'var(--muted)' }}>{t.quickActions}</div>
+            <div className={isTa ? 'font-tamil text-xl' : 'font-display text-xl'} style={{ marginTop: 4, fontWeight: 500 }}>
+              {isTa ? 'ஒரே இடத்தில் அனைத்தும்' : 'Everything in one place'}
+            </div>
+          </div>
+          <button onClick={() => go('services')} className="text-xs flex items-center gap-1" style={{ color: 'var(--gold)' }}>{t.seeAll} <Icon name="arrow-right" size={12}/></button>
+        </div>
+
+        <div className="grid grid-cols-2 gap-2.5 anim-stagger">
+          {[
+            { ic: 'car', l: t.drivingLicence, sub: '12d', go: 'service' },
+            { ic: 'scroll', l: t.rationCard, sub: isTa ? '7 நாள்' : '7d' },
+            { ic: 'baby', l: t.birthCert, sub: isTa ? '3 நாள்' : '3d' },
+            { ic: 'home-doc', l: t.patta, sub: isTa ? '21 நாள்' : '21d' },
+          ].map((s,i) => (
+            <button key={i} onClick={() => s.go && go(s.go)} className="service-card tactile p-4 rounded-2xl text-left flex flex-col justify-between" style={{ minHeight: 110 }}>
+              <Icon name={s.ic} size={22} className="text-amber-100/80"/>
+              <div>
+                <div className="text-sm" style={{ fontWeight: 500 }}>{s.l}</div>
+                <div className="font-mono text-[10px] mt-1" style={{ color: 'var(--muted)' }}>SLA · {s.sub}</div>
+              </div>
+            </button>
+          ))}
+        </div>
+
+        {/* Voice/AI strip */}
+        <button onClick={() => go('voice')} className="tactile mt-5 w-full rounded-2xl p-4 flex items-center gap-4" style={{ background: 'rgba(200,16,46,0.06)', border: '1px solid rgba(200,16,46,0.2)' }}>
+          <div className="w-11 h-11 rounded-full flex items-center justify-center pulse-red" style={{ background: 'var(--red)' }}>
+            <Icon name="mic" size={18}/>
+          </div>
+          <div className="flex-1 text-left">
+            <div className="text-sm" style={{ fontWeight: 500 }}>
+              {isTa ? '"எனக்கு பட்டா வேணும்"' : 'Just say what you need'}
+            </div>
+            <div className="text-xs mt-0.5" style={{ color: 'var(--muted)' }}>
+              {isTa ? 'AI உதவியாளர் · தமிழ்' : 'AI assistant in Tamil & English'}
+            </div>
+          </div>
+          <Icon name="arrow-right" size={16} className="text-white/40"/>
+        </button>
+
+        {/* In progress */}
+        <div className="mt-6">
+          <div className="font-mono text-[10px] tracking-[0.25em] uppercase mb-3" style={{ color: 'var(--muted)' }}>{t.pendingItems}</div>
+          <button onClick={() => go('service')} className="w-full tactile flex items-center gap-4 p-4 rounded-2xl service-card text-left">
+            <div className="w-12 h-12 rounded-full flex items-center justify-center" style={{ background: 'rgba(212,162,76,0.1)' }}>
+              <Icon name="car" size={20} className="text-amber-300"/>
+            </div>
+            <div className="flex-1 min-w-0">
+              <div className="text-sm truncate" style={{ fontWeight: 500 }}>{t.serviceTitle}</div>
+              <div className="mt-2 progress-track" style={{ width: '100%' }}>
+                <div className="progress-fill" style={{ width: '40%' }}/>
+              </div>
+              <div className="font-mono text-[10px] mt-1.5" style={{ color: 'var(--muted)' }}>STAGE 2/5 · 12 {t.daysLabel}</div>
+            </div>
+          </button>
+        </div>
+      </div>
+    </div>
+  );
+};
+
+/* ============================================================
+   3. SERVICE DETAIL — Driving licence renewal timeline
+   ============================================================ */
+const ScreenService = ({ lang, go }) => {
+  const t = S[lang];
+  const isTa = lang === 'ta';
+  const steps = [
+    { l: t.submitted, d: '14 May', done: true },
+    { l: t.underReview, d: '15 May', done: true },
+    { l: t.docVerify, d: '16 May', done: false, active: true },
+    { l: t.biometric, d: '~22 May', done: false },
+    { l: t.issued, d: '~28 May', done: false },
+  ];
+  return (
+    <div className="phone-screen" style={{ background: 'var(--bg)' }}>
+      <StatusBar />
+      <div className="px-6 pb-28 anim-fade">
+
+        <div className="flex items-center justify-between pt-2 pb-6">
+          <button onClick={() => go('home')} className="tactile w-10 h-10 rounded-full flex items-center justify-center" style={{ border: '1px solid var(--line-2)' }}>
+            <Icon name="arrow-left" size={16}/>
+          </button>
+          <div className="font-mono text-[10px] tracking-[0.25em] uppercase" style={{ color: 'var(--muted)' }}>SLA · 21d</div>
+        </div>
+
+        <div className="font-mono text-[10px] tracking-[0.25em] uppercase" style={{ color: 'var(--gold)' }}>
+          {isTa ? 'போக்குவரத்து துறை' : 'Transport Dept.'}
+        </div>
+        <h1 className={(isTa ? 'font-tamil' : 'font-display')} style={{ fontSize: 32, fontWeight: isTa ? 600 : 500, marginTop: 6, letterSpacing:'-0.02em' }}>
+          {t.serviceTitle}
+        </h1>
+        <div className="text-sm mt-2" style={{ color: 'var(--muted)' }}>{t.serviceSubtitle}</div>
+
+        {/* Big circular countdown */}
+        <div className="mt-6 mb-6 flex items-center gap-5">
+          <div style={{ position: 'relative', width: 100, height: 100 }}>
+            <svg width="100" height="100" viewBox="0 0 100 100">
+              <circle cx="50" cy="50" r="44" fill="none" stroke="rgba(255,254,251,0.08)" strokeWidth="2"/>
+              <circle cx="50" cy="50" r="44" fill="none" stroke="var(--gold)" strokeWidth="2" strokeLinecap="round"
+                strokeDasharray={2 * Math.PI * 44}
+                strokeDashoffset={2 * Math.PI * 44 * (1 - 0.40)}
+                transform="rotate(-90 50 50)"/>
+            </svg>
+            <div style={{ position: 'absolute', inset: 0, display: 'flex', flexDirection: 'column', alignItems: 'center', justifyContent: 'center' }}>
+              <div className="font-display" style={{ fontSize: 26, fontWeight: 500, lineHeight: 1 }}>12</div>
+              <div className="font-mono text-[8px] tracking-[0.2em] uppercase mt-1" style={{ color: 'var(--muted)' }}>{isTa ? 'நாள்' : 'days'}</div>
+            </div>
+          </div>
+          <div className="flex-1">
+            <div className="text-xs" style={{ color: 'var(--muted)' }}>{isTa ? 'மீதம் உள்ள நேரம்' : 'Time remaining'}</div>
+            <div className="text-base mt-1" style={{ fontWeight: 500 }}>
+              {isTa ? 'காலக்கெடுவுக்குள் வழங்கப்படும்' : 'On track to be issued'}
+            </div>
+            <div className="font-mono text-[10px] mt-2" style={{ color: 'var(--muted)' }}>
+              {isTa ? 'RTS சட்டம் · பிரிவு 7(b)' : 'Under RTS Act · §7(b)'}
+            </div>
+          </div>
+        </div>
+
+        {/* Timeline */}
+        <div className="font-mono text-[10px] tracking-[0.25em] uppercase mb-4" style={{ color: 'var(--muted)' }}>{t.timeline}</div>
+        <div className="relative">
+          {steps.map((s, i) => (
+            <div key={i} className="flex gap-4 pb-6 relative" style={{ animation: 'fadeUp 500ms var(--ease) both', animationDelay: `${i*70}ms` }}>
+              {i < steps.length - 1 && (
+                <div style={{ position: 'absolute', left: 9, top: 22, bottom: 0, width: 1, background: s.done ? 'var(--gold)' : 'var(--line)' }}/>
+              )}
+              <div style={{
+                width: 20, height: 20, borderRadius: '50%', flexShrink: 0,
+                background: s.done ? 'var(--gold)' : (s.active ? 'transparent' : 'transparent'),
+                border: s.active ? '2px solid var(--gold)' : (s.done ? 'none' : '1px solid var(--line-2)'),
+                display: 'flex', alignItems: 'center', justifyContent: 'center',
+                position: 'relative'
+              }}>
+                {s.done && <Icon name="check" size={12} stroke={2.5} className="text-black"/>}
+                {s.active && <div style={{ width: 6, height: 6, borderRadius: '50%', background: 'var(--gold)' }}/>}
+              </div>
+              <div className="flex-1">
+                <div className="flex items-center justify-between">
+                  <div className={(isTa ? 'font-tamil' : '') + ' text-sm'} style={{ fontWeight: s.active ? 600 : 500, color: s.done || s.active ? 'var(--ink)' : 'var(--muted)' }}>
+                    {s.l}
+                  </div>
+                  <div className="font-mono text-[10px]" style={{ color: 'var(--muted)' }}>{s.d}</div>
+                </div>
+                {s.active && (
+                  <div className="text-xs mt-1.5" style={{ color: 'var(--gold)' }}>
+                    {isTa ? 'அதிகாரி ஒதுக்கப்பட்டார் · K. Saravanan' : 'Assigned to officer · K. Saravanan'}
+                  </div>
+                )}
+              </div>
+            </div>
+          ))}
+        </div>
+
+        {/* Action */}
+        <div className="grid grid-cols-2 gap-2 mt-4">
+          <button className="tactile py-3.5 rounded-2xl text-sm" style={{ background: 'var(--ink)', color: 'var(--bg)', fontWeight: 500 }}>
+            {isTa ? 'ஆவணம் பதிவேற்று' : 'Upload document'}
+          </button>
+          <button onClick={() => go('complaint')} className="tactile py-3.5 rounded-2xl text-sm" style={{ border: '1px solid var(--line-2)', color: 'var(--ink)' }}>
+            {isTa ? 'புகார் பதிவு' : 'Raise complaint'}
+          </button>
+        </div>
+      </div>
+    </div>
+  );
+};
+
+/* ============================================================
+   4. PRIVILEGE CARD — Aadhaar-like premium card
+   ============================================================ */
+const ScreenPrivilegeCard = ({ lang, go }) => {
+  const t = S[lang];
+  const isTa = lang === 'ta';
+  const schemes = [
+    { l: isTa ? 'மகளிர் உரிமைத் தொகை' : 'Magalir Urimai Thogai', s: t.activeNow, a: '₹2,500/mo' },
+    { l: isTa ? '6 இலவச LPG சிலிண்டர்' : '6 free LPG cylinders', s: t.activeNow, a: '4/6 used' },
+    { l: isTa ? 'மாணவர் ஊக்கத்தொகை' : 'Student dropout grant', s: t.activeNow, a: '₹15,000/yr' },
+    { l: isTa ? '₹25 லட்சம் காப்பீடு' : '₹25L family health cover', s: t.activeNow, a: 'CGHS+' },
+    { l: isTa ? '200 யூனிட் மின்சாரம்' : '200 units free power', s: t.activeNow, a: 'Monthly' },
+    { l: isTa ? 'விவசாய கடன் தள்ளுபடி' : 'Farmer loan waiver', s: isTa ? 'பொருந்தாது' : 'N/A', a: '—', dim: true },
+  ];
+
+  return (
+    <div className="phone-screen" style={{ background: 'var(--bg)' }}>
+      <StatusBar />
+      <div className="px-6 pb-28 anim-fade">
+
+        <div className="flex items-center justify-between pt-2 pb-4">
+          <button onClick={() => go('home')} className="tactile w-10 h-10 rounded-full flex items-center justify-center" style={{ border: '1px solid var(--line-2)' }}>
+            <Icon name="arrow-left" size={16}/>
+          </button>
+          <button className="tactile w-10 h-10 rounded-full flex items-center justify-center" style={{ border: '1px solid var(--line-2)' }}>
+            <Icon name="qr" size={16}/>
+          </button>
+        </div>
+
+        <div className="font-mono text-[10px] tracking-[0.25em] uppercase" style={{ color: 'var(--gold)' }}>
+          {isTa ? 'அரசு வழங்கியது' : 'Issued by Govt. of Tamil Nadu'}
+        </div>
+        <h1 className={isTa ? 'font-tamil' : 'font-display'} style={{ fontSize: 30, fontWeight: isTa ? 600 : 500, marginTop: 6, letterSpacing:'-0.02em' }}>
+          {t.privilegeCard}
+        </h1>
+        <p className="text-sm mt-2" style={{ color: 'var(--muted)' }}>{t.privilegeSub}</p>
+
+        {/* The card */}
+        <div className="privilege-card rounded-3xl p-6 mt-5" style={{ position:'relative', minHeight: 220 }}>
+          <div className="flex items-start justify-between relative z-10">
+            <div>
+              <div className="font-mono text-[9px] tracking-[0.3em] uppercase" style={{ color: 'rgba(245,240,230,0.5)' }}>
+                {isTa ? 'குடிமக்கள் சலுகை அட்டை' : 'Citizen Privilege Card'}
+              </div>
+              <div className={(isTa ? 'font-tamil' : 'font-display') + ' mt-3'} style={{ fontSize: 24, fontWeight: 600, color: 'var(--paper)', letterSpacing:'-0.02em' }}>
+                {isTa ? 'கீதா' : 'Geetha Kumar'}
+              </div>
+              <div className="text-xs mt-0.5" style={{ color: 'rgba(245,240,230,0.55)' }}>
+                {isTa ? 'மணலி, வடசென்னை' : 'Manali, North Chennai'}
+              </div>
+            </div>
+            <svg width="48" height="48" viewBox="0 0 48 48">
+              <circle cx="24" cy="24" r="22" fill="none" stroke="var(--gold)" strokeWidth="0.6" opacity="0.5"/>
+              <circle cx="24" cy="24" r="16" fill="none" stroke="var(--gold)" strokeWidth="0.4" opacity="0.3"/>
+              <text x="24" y="30" textAnchor="middle" fontFamily="Catamaran" fontSize="16" fontWeight="600" fill="var(--gold)">வெ</text>
+            </svg>
+          </div>
+
+          <div className="grid grid-cols-3 gap-4 mt-7 relative z-10">
+            <div>
+              <div className="font-mono text-[8px] tracking-[0.25em] uppercase" style={{ color: 'rgba(245,240,230,0.45)' }}>{isTa ? 'எண்' : 'TN ID'}</div>
+              <div className="font-mono text-xs mt-1 shimmer-gold" style={{ letterSpacing: '0.05em' }}>TN-7821-0492</div>
+            </div>
+            <div>
+              <div className="font-mono text-[8px] tracking-[0.25em] uppercase" style={{ color: 'rgba(245,240,230,0.45)' }}>{isTa ? 'குடும்பம்' : 'Family'}</div>
+              <div className="font-mono text-xs mt-1" style={{ color: 'var(--gold-soft)' }}>4 members</div>
+            </div>
+            <div>
+              <div className="font-mono text-[8px] tracking-[0.25em] uppercase" style={{ color: 'rgba(245,240,230,0.45)' }}>{isTa ? 'நிலை' : 'Tier'}</div>
+              <div className="font-mono text-xs mt-1" style={{ color: 'var(--gold-soft)' }}>Verified · A</div>
+            </div>
+          </div>
+        </div>
+
+        {/* Numbers */}
+        <div className="grid grid-cols-2 gap-2.5 mt-5">
+          <div className="p-4 rounded-2xl" style={{ background: 'rgba(255,254,251,0.03)' }}>
+            <div className="font-mono text-[10px] tracking-[0.2em] uppercase" style={{ color: 'var(--muted)' }}>{t.eligibleSchemes}</div>
+            <div className="font-display mt-2" style={{ fontSize: 32, fontWeight: 400, letterSpacing:'-0.03em' }}>14</div>
+          </div>
+          <div className="p-4 rounded-2xl" style={{ background: 'rgba(255,254,251,0.03)' }}>
+            <div className="font-mono text-[10px] tracking-[0.2em] uppercase" style={{ color: 'var(--muted)' }}>{t.delivered}</div>
+            <div className="font-display mt-2" style={{ fontSize: 32, fontWeight: 400, letterSpacing:'-0.03em', color: 'var(--gold)' }}>₹54k</div>
+            <div className="text-[10px] mt-0.5" style={{ color: 'var(--muted)' }}>{isTa ? '2026 இல்' : 'in 2026'}</div>
+          </div>
+        </div>
+
+        {/* Scheme list */}
+        <div className="font-mono text-[10px] tracking-[0.25em] uppercase mt-6 mb-3" style={{ color: 'var(--muted)' }}>
+          {isTa ? 'உங்கள் உரிமைகள்' : 'Your entitlements'}
+        </div>
+        <div className="space-y-1.5">
+          {schemes.map((s, i) => (
+            <div key={i} className="flex items-center justify-between py-3" style={{ borderBottom: i < schemes.length - 1 ? '0.5px solid var(--line)' : 'none', opacity: s.dim ? 0.4 : 1 }}>
+              <div className="flex items-center gap-3">
+                <div style={{ width: 6, height: 6, borderRadius:'50%', background: s.dim ? 'var(--muted)' : 'var(--gold)' }}/>
+                <div>
+                  <div className={(isTa ? 'font-tamil' : '') + ' text-sm'} style={{ fontWeight: 500 }}>{s.l}</div>
+                  <div className="font-mono text-[10px] mt-0.5" style={{ color: 'var(--muted)' }}>{s.s}</div>
+                </div>
+              </div>
+              <div className="font-mono text-xs" style={{ color: s.dim ? 'var(--muted)' : 'var(--gold)' }}>{s.a}</div>
+            </div>
+          ))}
+        </div>
+      </div>
+    </div>
+  );
+};
+
+/* ============================================================
+   5. SERVICES GRID — Catalog of all services
+   ============================================================ */
+const ScreenServices = ({ lang, go }) => {
+  const t = S[lang];
+  const isTa = lang === 'ta';
+  const [filter, setFilter] = useState(0);
+  const cats = isTa
+    ? ['அனைத்தும்', 'குடியியல்', 'வாகனம்', 'நிலம்', 'காப்பீடு', 'கல்வி']
+    : ['All', 'Civil', 'Vehicle', 'Land', 'Welfare', 'Education'];
+  const services = [
+    { ic: 'baby', l: t.birthCert, c: 'Civil', sla: '3d' },
+    { ic: 'scroll', l: t.rationCard, c: 'Welfare', sla: '7d' },
+    { ic: 'car', l: t.drivingLicence, c: 'Vehicle', sla: '12d', go: 'service' },
+    { ic: 'home-doc', l: t.patta, c: 'Land', sla: '21d' },
+    { ic: 'book', l: t.encumbrance, c: 'Land', sla: '7d' },
+    { ic: 'rupee', l: t.incomeCert, c: 'Civil', sla: '5d' },
+    { ic: 'mortarboard', l: isTa ? 'கல்விக் கடன்' : 'Education loan', c: 'Education', sla: '14d' },
+    { ic: 'shield', l: isTa ? 'பெண்கள் பாதுகாப்பு' : 'Women safety hotline', c: 'Welfare', sla: 'Now' },
+    { ic: 'leaf', l: isTa ? 'விவசாயி பதிவு' : 'Farmer registry', c: 'Welfare', sla: '10d' },
+  ];
+
+  return (
+    <div className="phone-screen" style={{ background: 'var(--bg)' }}>
+      <StatusBar />
+      <div className="px-6 pb-28 anim-fade">
+
+        <div className="flex items-center justify-between pt-2 pb-4">
+          <button onClick={() => go('home')} className="tactile w-10 h-10 rounded-full flex items-center justify-center" style={{ border: '1px solid var(--line-2)' }}>
+            <Icon name="arrow-left" size={16}/>
+          </button>
+          <div className="font-mono text-[10px] tracking-[0.25em] uppercase" style={{ color: 'var(--muted)' }}>{isTa ? '127 சேவைகள்' : '127 services'}</div>
+        </div>
+
+        <h1 className={isTa ? 'font-tamil' : 'font-display'} style={{ fontSize: 34, fontWeight: isTa ? 600 : 500, letterSpacing:'-0.02em', marginTop: 8 }}>
+          {isTa ? 'அனைத்து சேவைகள்' : 'All services'}
+        </h1>
+        <p className="text-sm mt-2" style={{ color: 'var(--muted)' }}>
+          {isTa ? 'எந்த சான்றிதழும் 21 நாட்களுக்குள்.' : 'Any certificate, within 21 days. Right to Services Act in force.'}
+        </p>
+
+        {/* Search */}
+        <div className="mt-5 flex items-center gap-3 px-4 py-3.5 rounded-2xl" style={{ background: 'rgba(255,254,251,0.04)', border: '1px solid var(--line)' }}>
+          <Icon name="search" size={16} className="text-white/40"/>
+          <input
+            placeholder={isTa ? 'பட்டா, ரேஷன், கல்யாணம்...' : 'Try "patta", "ration", "marriage cert"...'}
+            className="bg-transparent outline-none text-sm flex-1"
+            style={{ color: 'var(--ink)' }}
+          />
+        </div>
+
+        {/* Chips */}
+        <div className="flex gap-2 mt-5 -mx-6 px-6 overflow-x-auto pb-1" style={{ scrollbarWidth: 'none' }}>
+          {cats.map((c, i) => (
+            <button key={i} onClick={() => setFilter(i)} className={'chip tactile ' + (filter === i ? 'active' : '')}>
+              {c}
+            </button>
+          ))}
+        </div>
+
+        {/* Grid */}
+        <div className="mt-5 space-y-2 anim-stagger">
+          {services.filter(s => filter === 0 || s.c === cats[filter]).map((s, i) => (
+            <button key={i} onClick={() => s.go && go(s.go)} className="service-card tactile w-full p-4 rounded-2xl flex items-center gap-4 text-left">
+              <div className="w-11 h-11 rounded-xl flex items-center justify-center" style={{ background: 'rgba(212,162,76,0.08)' }}>
+                <Icon name={s.ic} size={20} className="text-amber-200/80"/>
+              </div>
+              <div className="flex-1">
+                <div className="text-sm" style={{ fontWeight: 500 }}>{s.l}</div>
+                <div className="font-mono text-[10px] mt-1" style={{ color: 'var(--muted)' }}>{s.c.toUpperCase()} · SLA {s.sla}</div>
+              </div>
+              <Icon name="chevron-right" size={16} className="text-white/30"/>
+            </button>
+          ))}
+        </div>
+      </div>
+    </div>
+  );
+};
+
+/* ============================================================
+   6. MY VETRI TN — Petitions & participatory governance
+   ============================================================ */
+const ScreenPetitions = ({ lang, go }) => {
+  const t = S[lang];
+  const isTa = lang === 'ta';
+  const petitions = [
+    { l: isTa ? 'சென்னை-மதுரை வேக ரயில் பாதை' : 'High-speed rail Chennai–Madurai', sig: 423000, total: 500000, hot: true },
+    { l: isTa ? 'அனைத்து பள்ளிகளிலும் தமிழ் கட்டாயம்' : 'Mandate Tamil in all CBSE schools', sig: 287000, total: 500000 },
+    { l: isTa ? 'ENNORE கசிவு விசாரணை' : 'Public inquiry into Ennore oil spill', sig: 145000, total: 500000 },
+    { l: isTa ? 'Manali industrial zone — ஓய்வு நாள் ரோட்டா' : 'Manali industrial zone — weekly off rotation', sig: 12400, total: 10000, met: true },
+  ];
+
+  return (
+    <div className="phone-screen" style={{ background: 'var(--bg)' }}>
+      <StatusBar />
+      <div className="px-6 pb-28 anim-fade">
+
+        <div className="flex items-center justify-between pt-2 pb-4">
+          <button onClick={() => go('home')} className="tactile w-10 h-10 rounded-full flex items-center justify-center" style={{ border: '1px solid var(--line-2)' }}>
+            <Icon name="arrow-left" size={16}/>
+          </button>
+          <button className="tactile flex items-center gap-1.5 px-3.5 h-10 rounded-full text-xs" style={{ background: 'var(--red)', fontWeight: 500 }}>
+            <Icon name="plus" size={14}/>
+            {isTa ? 'மனு தாக்கல்' : 'New petition'}
+          </button>
+        </div>
+
+        <div className="font-mono text-[10px] tracking-[0.25em] uppercase" style={{ color: 'var(--gold)' }}>
+          {isTa ? 'பங்கேற்பு ஆட்சி' : 'Participatory governance'}
+        </div>
+        <h1 className={isTa ? 'font-tamil' : 'font-display'} style={{ fontSize: 34, fontWeight: isTa ? 600 : 500, letterSpacing:'-0.02em', marginTop: 6 }}>
+          {t.petitionTitle}
+        </h1>
+        <p className="text-sm mt-2" style={{ color: 'var(--muted)', maxWidth: 300 }}>{t.petitionSub}</p>
+
+        {/* Thresholds banner */}
+        <div className="mt-5 p-4 rounded-2xl toast-success">
+          <div className="flex items-center gap-2.5 mb-3">
+            <Icon name="sparkle-small" size={14} className="text-amber-300"/>
+            <div className="font-mono text-[10px] tracking-[0.25em] uppercase" style={{ color: 'var(--gold)' }}>
+              {isTa ? 'வாக்களிக்கும் வரம்புகள்' : 'Signature thresholds'}
+            </div>
+          </div>
+          <div className="grid grid-cols-2 gap-3 text-xs">
+            <div>
+              <div className="font-display" style={{ fontSize: 22, fontWeight: 500, color: 'var(--gold-soft)' }}>10,000</div>
+              <div style={{ color: 'var(--muted)' }}>{isTa ? 'அரசு பதில் கட்டாயம்' : 'Govt response required'}</div>
+            </div>
+            <div>
+              <div className="font-display" style={{ fontSize: 22, fontWeight: 500, color: 'var(--gold-soft)' }}>5,00,000</div>
+              <div style={{ color: 'var(--muted)' }}>{isTa ? 'சட்டசபை விவாதம்' : 'Assembly debate'}</div>
+            </div>
+          </div>
+        </div>
+
+        <div className="font-mono text-[10px] tracking-[0.25em] uppercase mt-6 mb-3" style={{ color: 'var(--muted)' }}>{t.trending}</div>
+
+        <div className="space-y-3 anim-stagger">
+          {petitions.map((p, i) => {
+            const pct = Math.min((p.sig / p.total) * 100, 100);
+            return (
+              <div key={i} className="service-card p-4 rounded-2xl">
+                <div className="flex items-start justify-between gap-3 mb-3">
+                  <div className={(isTa ? 'font-tamil' : '') + ' text-sm flex-1'} style={{ fontWeight: 500, lineHeight: 1.35 }}>
+                    {p.l}
+                  </div>
+                  {p.hot && <div className="flex items-center gap-1 px-2 py-1 rounded-full" style={{ background: 'rgba(200,16,46,0.12)', color: 'var(--red)', fontSize: 10 }}>
+                    <Icon name="flame" size={10}/> HOT
+                  </div>}
+                  {p.met && <div className="px-2 py-1 rounded-full" style={{ background: 'rgba(212,162,76,0.12)', color: 'var(--gold)', fontSize: 10 }}>
+                    {isTa ? 'பதில் வேண்டும்' : 'RESPONSE DUE'}
+                  </div>}
+                </div>
+
+                <div className="progress-track">
+                  <div className="progress-fill" style={{ width: `${pct}%` }}/>
+                </div>
+
+                <div className="flex items-center justify-between mt-2.5">
+                  <div className="font-mono text-xs">
+                    <span style={{ color: 'var(--ink)', fontWeight: 500 }}>{(p.sig/1000).toFixed(0)}k</span>
+                    <span style={{ color: 'var(--muted)' }}> / {(p.total/1000).toFixed(0)}k {t.signatures}</span>
+                  </div>
+                  <button className="tactile text-xs flex items-center gap-1.5 px-3 py-1.5 rounded-full" style={{ background: 'var(--ink)', color: 'var(--bg)', fontWeight: 500 }}>
+                    {isTa ? 'கையெழுத்து' : 'Sign'}
+                  </button>
+                </div>
+              </div>
+            );
+          })}
+        </div>
+      </div>
+    </div>
+  );
+};
+
+/* ============================================================
+   7. GOVERNANCE DASHBOARD — Real-time public spend
+   ============================================================ */
+const ScreenGovernance = ({ lang, go }) => {
+  const isTa = lang === 'ta';
+  const t = S[lang];
+  const depts = [
+    { l: isTa ? 'பள்ளிக் கல்வி' : 'School Education', a: 4280, c: 'var(--gold)' },
+    { l: isTa ? 'சுகாதாரம்' : 'Health & Family Welfare', a: 3950, c: 'var(--gold-soft)' },
+    { l: isTa ? 'சாலைகள்' : 'Highways', a: 2100, c: '#A8956A' },
+    { l: isTa ? 'விவசாயம்' : 'Agriculture', a: 1820, c: '#8C7A52' },
+    { l: isTa ? 'நகர வளர்ச்சி' : 'Urban Development', a: 1400, c: '#6E6041' },
+  ];
+  const total = depts.reduce((s, d) => s + d.a, 0);
+
+  return (
+    <div className="phone-screen" style={{ background: 'var(--bg)' }}>
+      <StatusBar />
+      <div className="px-6 pb-28 anim-fade">
+
+        <div className="flex items-center justify-between pt-2 pb-4">
+          <button onClick={() => go('home')} className="tactile w-10 h-10 rounded-full flex items-center justify-center" style={{ border: '1px solid var(--line-2)' }}>
+            <Icon name="arrow-left" size={16}/>
+          </button>
+          <div className="flex items-center gap-2 px-3 py-1.5 rounded-full" style={{ background: 'rgba(200,16,46,0.1)' }}>
+            <div className="w-1.5 h-1.5 rounded-full pulse-red" style={{ background: 'var(--red)' }}/>
+            <div className="font-mono text-[10px] tracking-[0.2em] uppercase" style={{ color: 'var(--red)' }}>LIVE</div>
+          </div>
+        </div>
+
+        <div className="font-mono text-[10px] tracking-[0.25em] uppercase" style={{ color: 'var(--gold)' }}>
+          {isTa ? 'நிதி அமைச்சகம்' : 'Finance Dept.'}
+        </div>
+        <h1 className={isTa ? 'font-tamil' : 'font-display'} style={{ fontSize: 32, fontWeight: isTa ? 600 : 500, letterSpacing:'-0.02em', marginTop: 6 }}>
+          {t.governanceTitle}
+        </h1>
+        <p className="text-sm mt-2" style={{ color: 'var(--muted)' }}>{t.governanceSub}</p>
+
+        {/* Big number */}
+        <div className="mt-6 p-5 rounded-2xl" style={{ background: 'rgba(255,254,251,0.03)' }}>
+          <div className="flex items-baseline justify-between">
+            <div className="font-mono text-[10px] tracking-[0.25em] uppercase" style={{ color: 'var(--muted)' }}>{t.todaySpend}</div>
+            <div className="font-mono text-[10px]" style={{ color: 'var(--muted)' }}>16.05.2026</div>
+          </div>
+          <div className="font-display mt-3" style={{ fontSize: 44, fontWeight: 400, letterSpacing:'-0.03em' }}>
+            ₹<span style={{ color: 'var(--gold)' }}>{total.toLocaleString('en-IN')}</span><span className="text-base ml-2" style={{ color: 'var(--muted)' }}>cr</span>
+          </div>
+          <div className="text-xs mt-1" style={{ color: 'var(--muted)' }}>
+            {isTa ? 'நேற்றை விட 4.2% அதிகம்' : '+4.2% vs yesterday'}
+          </div>
+        </div>
+
+        {/* Department breakdown — horizontal bars */}
+        <div className="font-mono text-[10px] tracking-[0.25em] uppercase mt-6 mb-3" style={{ color: 'var(--muted)' }}>{t.dashboardBudget}</div>
+        <div className="space-y-3 anim-stagger">
+          {depts.map((d, i) => (
+            <div key={i}>
+              <div className="flex items-baseline justify-between mb-1.5">
+                <div className={(isTa ? 'font-tamil' : '') + ' text-sm'} style={{ fontWeight: 500 }}>{d.l}</div>
+                <div className="font-mono text-xs" style={{ color: 'var(--muted)' }}>₹{d.a.toLocaleString('en-IN')} cr</div>
+              </div>
+              <div className="h-1.5 rounded-full overflow-hidden" style={{ background: 'rgba(255,254,251,0.05)' }}>
+                <div style={{ height: '100%', width: `${(d.a/depts[0].a) * 100}%`, background: d.c, borderRadius: 4, transition: 'width 800ms var(--ease)' }}/>
+              </div>
+            </div>
+          ))}
+        </div>
+
+        {/* District map */}
+        <div className="font-mono text-[10px] tracking-[0.25em] uppercase mt-6 mb-3" style={{ color: 'var(--muted)' }}>
+          {isTa ? 'மாவட்ட நடவடிக்கை' : 'District activity · 38 districts'}
+        </div>
+        <div className="relative rounded-2xl p-5 service-card" style={{ minHeight: 180 }}>
+          {/* Simplified TN outline */}
+          <svg viewBox="0 0 200 240" className="w-full h-44" style={{ position:'relative' }}>
+            <path d="M100 10 C 130 20, 160 50, 165 90 C 168 130, 158 170, 140 200 C 120 225, 90 230, 70 220 C 45 205, 30 175, 32 140 C 33 100, 45 60, 65 35 C 78 20, 88 12, 100 10 Z"
+              fill="none" stroke="var(--line-2)" strokeWidth="1"/>
+            {/* District dots */}
+            {[
+              { x: 95, y: 60, on: true },
+              { x: 110, y: 80, on: false },
+              { x: 70, y: 100, on: true },
+              { x: 130, y: 110, on: true },
+              { x: 85, y: 130, on: false },
+              { x: 110, y: 150, on: true },
+              { x: 65, y: 165, on: false },
+              { x: 95, y: 180, on: true },
+              { x: 120, y: 195, on: false },
+            ].map((d, i) => (
+              <g key={i}>
+                <circle cx={d.x} cy={d.y} r={d.on ? 4 : 2.5} fill={d.on ? 'var(--red)' : 'var(--gold)'} opacity={d.on ? 1 : 0.6}/>
+                {d.on && <circle cx={d.x} cy={d.y} r="8" fill="none" stroke="var(--red)" strokeWidth="0.5" opacity="0.3"/>}
+              </g>
+            ))}
+          </svg>
+          <div className="flex items-center gap-4 mt-2">
+            <div className="flex items-center gap-1.5 text-[10px]" style={{ color: 'var(--muted)' }}>
+              <div className="w-1.5 h-1.5 rounded-full" style={{ background: 'var(--red)' }}/>
+              {isTa ? 'அதிக நடவடிக்கை' : 'High activity'}
+            </div>
+            <div className="flex items-center gap-1.5 text-[10px]" style={{ color: 'var(--muted)' }}>
+              <div className="w-1.5 h-1.5 rounded-full" style={{ background: 'var(--gold)' }}/>
+              {isTa ? 'நிலையானது' : 'Steady'}
+            </div>
+          </div>
+        </div>
+
+        {/* Audit */}
+        <div className="mt-5 p-4 rounded-2xl flex items-center gap-3" style={{ border: '0.5px dashed var(--line-2)' }}>
+          <Icon name="check" size={16} className="text-amber-300"/>
+          <div className="flex-1 text-xs" style={{ color: 'var(--muted)' }}>
+            {isTa ? 'ஒவ்வொரு பரிவர்த்தனையும் தணிக்கைக்குரியது' : 'Every transaction is publicly auditable'}
+          </div>
+          <Icon name="arrow-right" size={14} className="text-amber-200/60"/>
+        </div>
+      </div>
+    </div>
+  );
+};
+
+/* ============================================================
+   8. VOICE / AI ASSISTANT — Bilingual conversational entry
+   ============================================================ */
+const ScreenVoice = ({ lang, go }) => {
+  const isTa = lang === 'ta';
+  const transcript = isTa
+    ? ['நான் ஒரு பட்டா சான்று வேண்டும்...', 'மணலி, விளாக்கம் 14B/2.']
+    : ['I need a patta certificate...', 'Manali, survey 14B/2.'];
+
+  return (
+    <div className="phone-screen" style={{ background: 'var(--bg)' }}>
+      <StatusBar />
+      <div className="px-6 pb-28 anim-fade flex flex-col" style={{ minHeight: 756 }}>
+
+        <div className="flex items-center justify-between pt-2 pb-4">
+          <button onClick={() => go('home')} className="tactile w-10 h-10 rounded-full flex items-center justify-center" style={{ border: '1px solid var(--line-2)' }}>
+            <Icon name="arrow-left" size={16}/>
+          </button>
+          <div className="flex items-center gap-2">
+            <button onClick={() => go('voice')} className="tactile px-3 py-1.5 rounded-full text-xs" style={{ background: 'var(--ink)', color: 'var(--bg)', fontWeight: 500 }}>
+              {isTa ? 'தமிழ்' : 'TA'}
+            </button>
+            <button className="tactile px-3 py-1.5 rounded-full text-xs" style={{ border: '1px solid var(--line-2)', color: 'var(--muted)' }}>
+              {isTa ? 'EN' : 'ENGLISH'}
+            </button>
+          </div>
+        </div>
+
+        <div className="font-mono text-[10px] tracking-[0.25em] uppercase" style={{ color: 'var(--gold)' }}>
+          {isTa ? 'AI உதவியாளர்' : 'AI assistant'}
+        </div>
+        <h1 className={isTa ? 'font-tamil' : 'font-display'} style={{ fontSize: 32, fontWeight: isTa ? 600 : 500, letterSpacing:'-0.02em', marginTop: 6 }}>
+          {isTa ? 'என்ன வேண்டும்?' : 'What do you need?'}
+        </h1>
+        <p className="text-sm mt-2" style={{ color: 'var(--muted)', maxWidth: 280 }}>
+          {isTa ? 'தமிழில் பேசுங்கள். எல்லா பேச்சுவழக்குகளும் புரிகின்றன.' : 'Speak in Tamil or English. All dialects supported.'}
+        </p>
+
+        {/* Live transcript */}
+        <div className="mt-8 space-y-3">
+          {transcript.map((line, i) => (
+            <div key={i} className={(isTa ? 'font-tamil' : 'font-display') + ' anim-fade'} style={{ fontSize: 22, lineHeight: 1.3, color: i === transcript.length-1 ? 'var(--ink)' : 'var(--muted)', fontWeight: 400, animationDelay: `${i*200}ms` }}>
+              {line}
+            </div>
+          ))}
+          <div className="flex items-center gap-2 mt-2">
+            <div className="w-1 h-4 rounded-full" style={{ background: 'var(--gold)', animation: 'pulseRed 1.2s ease-in-out infinite' }}/>
+            <div className="text-xs" style={{ color: 'var(--muted)' }}>{isTa ? 'கேட்டுக்கொண்டிருக்கிறேன்...' : 'listening...'}</div>
+          </div>
+        </div>
+
+        {/* Detected action card */}
+        <div className="mt-auto mb-8 anim-fade" style={{ animationDelay: '600ms' }}>
+          <div className="font-mono text-[10px] tracking-[0.25em] uppercase mb-3" style={{ color: 'var(--muted)' }}>
+            {isTa ? 'கண்டறியப்பட்ட நோக்கம்' : 'Detected intent'}
+          </div>
+          <button onClick={() => go('service')} className="tactile w-full p-4 rounded-2xl service-card flex items-center gap-4 text-left">
+            <div className="w-11 h-11 rounded-xl flex items-center justify-center" style={{ background: 'rgba(212,162,76,0.12)' }}>
+              <Icon name="home-doc" size={20} className="text-amber-200"/>
+            </div>
+            <div className="flex-1">
+              <div className="text-sm" style={{ fontWeight: 500 }}>{isTa ? 'பட்டா / சிட்டா சான்று' : 'Patta / Chitta certificate'}</div>
+              <div className="font-mono text-[10px] mt-0.5" style={{ color: 'var(--muted)' }}>LAND · SLA 21d · {isTa ? 'வருவாய் துறை' : 'Revenue Dept.'}</div>
+            </div>
+            <Icon name="arrow-right" size={16} className="text-amber-200"/>
+          </button>
+        </div>
+
+        {/* Mic */}
+        <div className="flex items-center justify-center pb-4">
+          <button className="tactile flex items-center justify-center pulse-red" style={{ width: 84, height: 84, borderRadius: '50%', background: 'var(--red)' }}>
+            <Icon name="mic" size={28} stroke={1.8}/>
+          </button>
+        </div>
+      </div>
+    </div>
+  );
+};
+
+/* ============================================================
+   9. NANBAR — Doorstep service request
+   ============================================================ */
+const ScreenNanbar = ({ lang, go }) => {
+  const isTa = lang === 'ta';
+  return (
+    <div className="phone-screen" style={{ background: 'var(--bg)' }}>
+      <StatusBar />
+      <div className="px-6 pb-28 anim-fade">
+        <div className="flex items-center justify-between pt-2 pb-4">
+          <button onClick={() => go('home')} className="tactile w-10 h-10 rounded-full flex items-center justify-center" style={{ border: '1px solid var(--line-2)' }}>
+            <Icon name="arrow-left" size={16}/>
+          </button>
+        </div>
+
+        <div className="font-mono text-[10px] tracking-[0.25em] uppercase" style={{ color: 'var(--gold)' }}>
+          {isTa ? 'வீட்டுவாசலில் சேவை' : 'Doorstep delivery'}
+        </div>
+        <h1 className={isTa ? 'font-tamil' : 'font-display'} style={{ fontSize: 32, fontWeight: isTa ? 600 : 500, letterSpacing:'-0.02em', marginTop: 6 }}>
+          {isTa ? 'முதல்வர் நண்பர்' : 'Mudhalvar Nanbar'}
+        </h1>
+        <p className="text-sm mt-2" style={{ color: 'var(--muted)', maxWidth: 300 }}>
+          {isTa ? 'உங்கள் தெருவில் ஒரு பயிற்சி பெற்ற இளைஞர். 100+ சேவைகள் வீட்டில்.' : 'A trained youth in your street. 100+ services delivered to your door.'}
+        </p>
+
+        {/* Nanbar profile */}
+        <div className="mt-5 p-5 rounded-2xl service-card">
+          <div className="flex items-center gap-4">
+            <div style={{ width: 56, height: 56, borderRadius: '50%', background: 'linear-gradient(135deg, #C8102E, #8B0A1F)', display:'flex', alignItems:'center', justifyContent:'center', color: 'var(--ink)', fontFamily: 'Catamaran', fontWeight: 700, fontSize: 20 }}>
+              கா
+            </div>
+            <div className="flex-1">
+              <div className="text-base" style={{ fontWeight: 500 }}>
+                {isTa ? 'கார்த்திக் ராஜா' : 'Karthik Raja'}
+              </div>
+              <div className="text-xs mt-0.5" style={{ color: 'var(--muted)' }}>
+                {isTa ? 'வார்டு 12 · 0.4 கி.மீ. தூரம்' : 'Ward 12 · 0.4 km away'}
+              </div>
+              <div className="flex items-center gap-2 mt-2">
+                <div className="font-mono text-[10px] px-2 py-0.5 rounded-full" style={{ background: 'rgba(212,162,76,0.12)', color: 'var(--gold)' }}>
+                  ★ 4.9
+                </div>
+                <div className="font-mono text-[10px]" style={{ color: 'var(--muted)' }}>
+                  342 {isTa ? 'சேவைகள்' : 'services'}
+                </div>
+              </div>
+            </div>
+          </div>
+
+          <div className="grid grid-cols-3 gap-2 mt-5">
+            <button className="tactile py-3 rounded-xl text-xs" style={{ background: 'var(--ink)', color: 'var(--bg)', fontWeight: 500 }}>
+              {isTa ? 'அழைக்க' : 'Call'}
+            </button>
+            <button className="tactile py-3 rounded-xl text-xs" style={{ border: '1px solid var(--line-2)' }}>
+              {isTa ? 'செய்தி' : 'Message'}
+            </button>
+            <button className="tactile py-3 rounded-xl text-xs" style={{ background: 'var(--red)', color: 'var(--ink)', fontWeight: 500 }}>
+              {isTa ? 'அழைப்பு' : 'Visit'}
+            </button>
+          </div>
+        </div>
+
+        {/* Services he can do */}
+        <div className="font-mono text-[10px] tracking-[0.25em] uppercase mt-6 mb-3" style={{ color: 'var(--muted)' }}>
+          {isTa ? 'வீட்டில் கிடைக்கும் சேவைகள்' : 'Services he can deliver'}
+        </div>
+        <div className="space-y-2 anim-stagger">
+          {[
+            { ic: 'baby', l: isTa ? 'பிறப்பு / இறப்பு பதிவு' : 'Birth / death registration' },
+            { ic: 'scroll', l: isTa ? 'ரேஷன் அட்டை திருத்தம்' : 'Ration card update' },
+            { ic: 'rupee', l: isTa ? 'வருமான / சாதி சான்று' : 'Income & community certificate' },
+            { ic: 'fingerprint', l: isTa ? 'உயிரியல் அளவீடு' : 'Biometric capture (any service)' },
+          ].map((s, i) => (
+            <div key={i} className="service-card p-3.5 rounded-xl flex items-center gap-3">
+              <Icon name={s.ic} size={18} className="text-amber-200/70"/>
+              <div className={(isTa ? 'font-tamil' : '') + ' text-sm flex-1'}>{s.l}</div>
+              <Icon name="check" size={14} className="text-amber-300"/>
+            </div>
+          ))}
+        </div>
+
+        {/* Programme stat */}
+        <div className="mt-6 p-4 rounded-2xl privilege-card relative">
+          <div className="relative z-10">
+            <div className="font-mono text-[10px] tracking-[0.25em] uppercase" style={{ color: 'var(--gold-soft)' }}>
+              {isTa ? 'திட்ட விவரம்' : 'About the programme'}
+            </div>
+            <div className="font-display mt-2" style={{ fontSize: 28, fontWeight: 400, letterSpacing:'-0.02em', color: 'var(--paper)' }}>
+              5,00,000
+            </div>
+            <div className="text-xs mt-1" style={{ color: 'rgba(245,240,230,0.6)' }}>
+              {isTa ? 'பயிற்சி பெற்ற இளைஞர்கள் · 38 மாவட்டங்கள்' : 'trained youth · across 38 districts'}
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+  );
+};
+
+/* ============================================================
+   10. COMPLAINT TRACKER — Right to Services accountability
+   ============================================================ */
+const ScreenComplaint = ({ lang, go }) => {
+  const isTa = lang === 'ta';
+  const items = [
+    { l: isTa ? 'குடிநீர் இணைப்பு தாமதம்' : 'Water connection delay', d: isTa ? 'மெட்ரோ வாட்டர்' : 'Metro Water', sla: '3d over', status: 'overdue' },
+    { l: isTa ? 'பட்டா மாற்றம்' : 'Patta transfer', d: isTa ? 'வருவாய்' : 'Revenue', sla: '4d left', status: 'open' },
+    { l: isTa ? 'தெரு விளக்கு பழுது' : 'Street light repair', d: isTa ? 'TANGEDCO' : 'TANGEDCO', sla: isTa ? 'தீர்க்கப்பட்டது' : 'Resolved', status: 'done' },
+    { l: isTa ? 'பேருந்து அதிர்வு புகார்' : 'MTC bus rash driving', d: isTa ? 'போக்குவரத்து' : 'Transport', sla: isTa ? 'தீர்க்கப்பட்டது' : 'Resolved', status: 'done' },
+  ];
+
+  return (
+    <div className="phone-screen" style={{ background: 'var(--bg)' }}>
+      <StatusBar />
+      <div className="px-6 pb-28 anim-fade">
+
+        <div className="flex items-center justify-between pt-2 pb-4">
+          <button onClick={() => go('home')} className="tactile w-10 h-10 rounded-full flex items-center justify-center" style={{ border: '1px solid var(--line-2)' }}>
+            <Icon name="arrow-left" size={16}/>
+          </button>
+          <button className="tactile flex items-center gap-1.5 px-3.5 h-10 rounded-full text-xs" style={{ background: 'var(--red)', color: 'var(--ink)', fontWeight: 500 }}>
+            <Icon name="plus" size={14}/>
+            {isTa ? 'புதிய புகார்' : 'New complaint'}
+          </button>
+        </div>
+
+        <div className="font-mono text-[10px] tracking-[0.25em] uppercase" style={{ color: 'var(--gold)' }}>
+          {isTa ? 'சேவை உரிமை சட்டம் 2026' : 'Right to Services Act 2026'}
+        </div>
+        <h1 className={isTa ? 'font-tamil' : 'font-display'} style={{ fontSize: 32, fontWeight: isTa ? 600 : 500, letterSpacing:'-0.02em', marginTop: 6 }}>
+          {isTa ? 'என் புகார்கள்' : 'My complaints'}
+        </h1>
+        <p className="text-sm mt-2" style={{ color: 'var(--muted)', maxWidth: 300 }}>
+          {isTa ? 'ஒவ்வொரு தாமதமும் பதிவாகிறது. தவறிய அதிகாரிக்கு நடவடிக்கை.' : 'Every delay is on record. Officers face action for misses.'}
+        </p>
+
+        {/* Stat row */}
+        <div className="grid grid-cols-3 gap-2 mt-5">
+          <div className="p-3.5 rounded-2xl" style={{ background: 'rgba(255,254,251,0.03)' }}>
+            <div className="font-display" style={{ fontSize: 24, fontWeight: 400 }}>2</div>
+            <div className="font-mono text-[9px] tracking-[0.2em] uppercase mt-1" style={{ color: 'var(--muted)' }}>OPEN</div>
+          </div>
+          <div className="p-3.5 rounded-2xl" style={{ background: 'rgba(200,16,46,0.08)' }}>
+            <div className="font-display" style={{ fontSize: 24, fontWeight: 400, color: 'var(--red)' }}>1</div>
+            <div className="font-mono text-[9px] tracking-[0.2em] uppercase mt-1" style={{ color: 'var(--red)' }}>OVERDUE</div>
+          </div>
+          <div className="p-3.5 rounded-2xl" style={{ background: 'rgba(212,162,76,0.06)' }}>
+            <div className="font-display" style={{ fontSize: 24, fontWeight: 400, color: 'var(--gold)' }}>12</div>
+            <div className="font-mono text-[9px] tracking-[0.2em] uppercase mt-1" style={{ color: 'var(--gold)' }}>SOLVED</div>
+          </div>
+        </div>
+
+        {/* List */}
+        <div className="space-y-2 mt-6 anim-stagger">
+          {items.map((it, i) => (
+            <div key={i} className="service-card p-4 rounded-2xl">
+              <div className="flex items-start justify-between gap-3">
+                <div className="flex-1">
+                  <div className={(isTa ? 'font-tamil' : '') + ' text-sm'} style={{ fontWeight: 500 }}>{it.l}</div>
+                  <div className="font-mono text-[10px] mt-1" style={{ color: 'var(--muted)' }}>
+                    {it.d.toUpperCase()} · #{(10472 + i)}
+                  </div>
+                </div>
+                <div className="px-2.5 py-1 rounded-full text-[10px] font-mono tracking-wide" style={{
+                  background: it.status === 'overdue' ? 'rgba(200,16,46,0.15)' : it.status === 'done' ? 'rgba(212,162,76,0.12)' : 'rgba(255,254,251,0.06)',
+                  color: it.status === 'overdue' ? 'var(--red)' : it.status === 'done' ? 'var(--gold)' : 'var(--muted)'
+                }}>
+                  {it.sla}
+                </div>
+              </div>
+              {it.status === 'overdue' && (
+                <div className="mt-3 pt-3 flex items-center gap-2 text-[11px]" style={{ borderTop: '0.5px solid var(--line)', color: 'var(--red)' }}>
+                  <Icon name="pulse" size={12}/>
+                  {isTa ? 'அதிகாரிக்கு அபராதம் ₹500/நாள் — 3 நாட்கள் கடந்தது' : '₹500/day penalty on officer · 3 days elapsed'}
+                </div>
+              )}
+            </div>
+          ))}
+        </div>
+      </div>
+    </div>
+  );
+};
+
+/* ============================================================
+   BOTTOM NAV
+   ============================================================ */
+const BottomNav = ({ lang, screen, go }) => {
+  const t = S[lang];
+  const items = [
+    { k: 'home', ic: 'home', l: t.home },
+    { k: 'services', ic: 'grid', l: t.services },
+    { k: 'voice', ic: 'mic', l: t.voice },
+    { k: 'privilege', ic: 'card', l: t.card },
+    { k: 'me', ic: 'user', l: t.me },
+  ];
+  const showOn = ['home', 'services', 'voice', 'privilege', 'me'];
+  if (!showOn.includes(screen)) return null;
+  return (
+    <div className="bottom-nav flex items-end justify-around pt-2 pb-7">
+      {items.map((it) => {
+        const active = it.k === screen;
+        return (
+          <button key={it.k} onClick={() => go(it.k)} className="tactile flex flex-col items-center gap-1 flex-1 py-1">
+            <div style={{ position: 'relative' }}>
+              <Icon name={it.ic} size={22} stroke={active ? 2 : 1.5} />
+              {active && <div style={{ position: 'absolute', bottom: -4, left: '50%', transform: 'translateX(-50%)', width: 4, height: 4, borderRadius: '50%', background: 'var(--gold)' }}/>}
+            </div>
+            <div className="text-[10px]" style={{ color: active ? 'var(--ink)' : 'var(--muted)', fontWeight: active ? 500 : 400 }}>
+              {it.l}
+            </div>
+          </button>
+        );
+      })}
+    </div>
+  );
+};
+
+/* ============================================================
+   APP SHELL
+   ============================================================ */
+const screenList = [
+  { k: 'onboarding', label: '01 · Welcome' },
+  { k: 'home', label: '02 · Home' },
+  { k: 'privilege', label: '03 · Privilege Card' },
+  { k: 'services', label: '04 · Services' },
+  { k: 'service', label: '05 · Service detail' },
+  { k: 'voice', label: '06 · AI assistant' },
+  { k: 'petitions', label: '07 · My Vetri TN' },
+  { k: 'governance', label: '08 · Live governance' },
+  { k: 'nanbar', label: '09 · Mudhalvar Nanbar' },
+  { k: 'complaint', label: '10 · Complaint tracker' },
+];
+
+function App() {
+  const [lang, setLang] = useState('en');
+  const [screen, setScreen] = useState('onboarding');
+
+  const renderScreen = () => {
+    switch (screen) {
+      case 'onboarding': return <ScreenOnboarding lang={lang} setLang={setLang} onContinue={() => setScreen('home')} />;
+      case 'home': return <ScreenHome lang={lang} go={setScreen} />;
+      case 'privilege': return <ScreenPrivilegeCard lang={lang} go={setScreen} />;
+      case 'services': return <ScreenServices lang={lang} go={setScreen} />;
+      case 'service': return <ScreenService lang={lang} go={setScreen} />;
+      case 'voice': return <ScreenVoice lang={lang} go={setScreen} />;
+      case 'petitions': return <ScreenPetitions lang={lang} go={setScreen} />;
+      case 'governance': return <ScreenGovernance lang={lang} go={setScreen} />;
+      case 'nanbar': return <ScreenNanbar lang={lang} go={setScreen} />;
+      case 'complaint': return <ScreenComplaint lang={lang} go={setScreen} />;
+      case 'me': return <ScreenPrivilegeCard lang={lang} go={setScreen} />;
+      default: return null;
+    }
+  };
+
+  return (
+    <div style={{ minHeight: '100vh', padding: '40px 24px', display: 'flex', justifyContent: 'center' }}>
+      <div style={{ display: 'flex', gap: 40, alignItems: 'flex-start', maxWidth: 1100 }}>
+
+        {/* Left rail */}
+        <div className="rail" style={{ position: 'sticky', top: 40 }}>
+          <div className="font-display" style={{ fontSize: 22, fontWeight: 500, color: 'var(--ink)', marginBottom: 4, letterSpacing:'-0.02em' }}>
+            Vetri TN
+          </div>
+          <div className="font-mono text-[10px] tracking-[0.2em] uppercase" style={{ color: 'var(--gold)', marginBottom: 24 }}>
+            Concept · 0.1
+          </div>
+
+          <div className="font-mono text-[9px] tracking-[0.25em] uppercase mb-2" style={{ color: 'var(--muted)' }}>Flow</div>
+          {screenList.map((s) => (
+            <button key={s.k} onClick={() => setScreen(s.k)} className={screen === s.k ? 'active' : ''}>
+              {s.label}
+            </button>
+          ))}
+
+          <div className="font-mono text-[9px] tracking-[0.25em] uppercase mt-8 mb-2" style={{ color: 'var(--muted)' }}>Lang</div>
+          <div className="flex gap-1.5">
+            <button onClick={() => setLang('ta')} style={{
+              padding: '6px 12px', borderRadius: 100, fontSize: 11,
+              background: lang==='ta' ? 'var(--ink)' : 'transparent',
+              color: lang==='ta' ? 'var(--bg)' : 'var(--muted)',
+              border: '1px solid ' + (lang==='ta' ? 'var(--ink)' : 'var(--line-2)'),
+              cursor: 'pointer'
+            }}>தமிழ்</button>
+            <button onClick={() => setLang('en')} style={{
+              padding: '6px 12px', borderRadius: 100, fontSize: 11,
+              background: lang==='en' ? 'var(--ink)' : 'transparent',
+              color: lang==='en' ? 'var(--bg)' : 'var(--muted)',
+              border: '1px solid ' + (lang==='en' ? 'var(--ink)' : 'var(--line-2)'),
+              cursor: 'pointer'
+            }}>EN</button>
+          </div>
+
+          <div style={{ marginTop: 28, paddingTop: 20, borderTop: '0.5px solid var(--line)', fontSize: 11, color: 'var(--muted)', lineHeight: 1.6 }}>
+            A concept design. Based on the Vetri TN Super App promised in the TVK 2026 mandate.
+          </div>
+        </div>
+
+        {/* Phone */}
+        <div className="phone">
+          {renderScreen()}
+          <BottomNav lang={lang} screen={screen} go={setScreen} />
+        </div>
+
+        {/* Right notes */}
+        <div className="rail" style={{ position: 'sticky', top: 40 }}>
+          <div className="font-mono text-[9px] tracking-[0.25em] uppercase mb-3" style={{ color: 'var(--muted)' }}>Design notes</div>
+          <div style={{ fontSize: 12, color: 'rgba(255,254,251,0.7)', lineHeight: 1.65 }}>
+            <p style={{ marginBottom: 12 }}>Premium-fintech treatment, not the typical government utility aesthetic.</p>
+            <p style={{ marginBottom: 12 }}>The card uses kolam-inspired motifs and a warm gold to suggest sovereignty — not flag colours, not party imagery.</p>
+            <p style={{ marginBottom: 12 }}>Tamil and English are equally first-class in the toggle, the typography, and the layout — neither is a "translation" of the other.</p>
+            <p>Every screen carries a Right-to-Services SLA — the visible accountability layer.</p>
+          </div>
+        </div>
+
+      </div>
+    </div>
+  );
+}
+
+ReactDOM.createRoot(document.getElementById('root')).render(<App />);
+</script>
+</body>
+</html>
